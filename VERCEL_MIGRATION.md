@@ -20,7 +20,7 @@ Branch `claude/vercel-migration` adds a Vercel entry point. **Railway keeps work
 3. **`DATABASE_URL` must be Supabase's pooled string** (Connect → Transaction pooler, port **6543**), not the direct 5432 one. Serverless opens many short connections.
 4. **Region:** Project Settings → Functions → pick the region closest to your Supabase project.
 5. Deploy, then test the preview URL: `/` should return `{"status":"BeyondX API is running"}`; log in as a worker and an employer; open the admin console.
-6. **Reminders — free option:** create a free job at cron-job.org, `GET https://<backend-url>/api/cron/reminders`, every 5 minutes, header `Authorization: Bearer <CRON_SECRET>`. Vercel's own cron (daily, 07:00) is only a backup; the one-hour-before SMS needs the 5-minute pinger.
+6. **Reminders — free option:** create a free job at cron-job.org, `GET https://<backend-url>/api/cron/reminders`, every 5 minutes, header `Authorization: Bearer <CRON_SECRET>`. On Vercel Pro the built-in cron in vercel.json runs every 5 minutes, so no external pinger is needed. (On the free Hobby plan crons run once a day; use cron-job.org instead.)
 7. **Domain:** add `api.beyondxco.com` to this Vercel project (and the CNAME it asks for). Then change the frontend once, to that domain, and you never have to change it again if you move hosts.
 8. **Frontend:** replace `https://beyondx-backend-production-1a08.up.railway.app` with the new URL in: `src/lib/api.ts`, `src/lib/track.ts`, `src/components/auth/AuthModals.tsx` (2 places), `public/admin.html` (2 places), `public/market-day.html`, `api/admin-verify-payment.js`. Redeploy the frontend.
 9. Watch for a day. Then pause the Railway service, and delete it a week later.
