@@ -2,7 +2,7 @@
 // Checks every 5 minutes for scheduled tasks and fires two SMS reminders:
 //   1. Morning-of: between 07:00–07:30 on the day of the job
 //   2. One-hour-before: when the job start is within the next 60 minutes
-// No cron needed — runs as a setInterval inside the Railway server process.
+// Runs as a setInterval on Railway; on Vercel it is called via GET /api/cron/reminders.
 
 const { sendSMS } = require('./sms');
 
@@ -61,8 +61,10 @@ async function checkReminders() {
 
       // ── 1. Morning-of reminder (07:00–07:30 on the job day) ──────────────
       if (!task.morningReminderSentAt && task.scheduledDate === todayStr) {
-        // Only fire between 07:00 and 07:30 UTC (Ghana local time)
-        const inMorningWindow = (nowHour === 7 && nowMin < 30);
+        // Fire from 07:00 to 10:00 UTC (Ghana local time). Was 07:00-07:30,
+        // widened because a once-a-day Vercel cron can run any time within
+        // its hour. morningReminderSentAt still guarantees one SMS per task.
+        const inMorningWindow = (nowHour >= 7 && nowHour < 10);
         if (inMorningWindow) {
           const timeLabel = formatTime(task.scheduledTime);
           const msg = `BeyondX: Hi ${firstName}, your "${task.taskType}" job at ${task.location} is today at ${timeLabel}. Get ready!`;
@@ -107,4 +109,4 @@ function startReminders(prismaClient) {
   console.log('[reminder] background reminder job started (checks every 5 minutes)');
 }
 
-module.exports = { startReminders };
+module.exports = { startReminders, checkReminders: (p) => { if (p) prisma = p; return checkReminders(); } };
